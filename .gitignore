@@ -1,0 +1,16 @@
+# Environment variables (OPSEC - The secrets of the scene)
+.env
+
+# Virtual environment (The scaffolding of our reality)
+.venv/
+venv/
+ENV/
+
+# Python bytecode (The debris of the process)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS files (The background noise)
+.DS_Store
+Thumbs.db
