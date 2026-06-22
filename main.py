@@ -11,18 +11,18 @@ import yt_dlp
 # Load environment variables
 load_dotenv('/opt/data/.env')
 TOKEN = os.getenv('DISCORD_BOT_TOKEN')
-TARGET_CHANNEL_ID = 662425866319560704
 
 # Disable default log handlers to prevent token leaks (OPSEC)
 logging.getLogger('discord').setLevel(logging.CRITICAL)
 
 class MusicBot(commands.Bot):
-    def __init__(self, play_url, title):
+    def __init__(self, play_url, title, channel_id):
         intents = discord.Intents.default()
         intents.message_content = True
         super().__init__(command_prefix='!', intents=intents)
         self.play_url = play_url
         self.title = title
+        self.channel_id = channel_id
 
     async def setup_logging(self):
         for handler in logging.getLogger('discord').handlers[:]:
@@ -35,9 +35,9 @@ class MusicBot(commands.Bot):
 
     async def play_audio(self):
         try:
-            channel = self.get_channel(TARGET_CHANNEL_ID)
+            channel = self.get_channel(self.channel_id)
             if not channel:
-                print(f"Error: Could not find channel {TARGET_CHANNEL_ID}")
+                print(f"Error: Could not find channel {self.channel_id}")
                 return
 
             print(f"Connecting to channel: {channel.name}")
@@ -67,11 +67,16 @@ async def main():
         print("Error: DISCORD_BOT_TOKEN not found in /opt/data/.env")
         sys.exit(1)
 
-    if len(sys.argv) < 2:
-        print("Usage: python main.py <youtube_url>")
+    if len(sys.argv) < 3:
+        print("Usage: python main.py <youtube_url> <channel_id>")
         sys.exit(1)
 
     url = sys.argv[1]
+    try:
+        channel_id = int(sys.argv[2])
+    except ValueError:
+        print("Error: Channel ID must be an integer.")
+        sys.exit(1)
     
     # Extract info first
     ydl_opts = {
@@ -92,7 +97,7 @@ async def main():
             sys.exit(1)
 
     # Initialize and start the bot
-    bot = MusicBot(stream_url, title)
+    bot = MusicBot(stream_url, title, channel_id)
     await bot.setup_logging()
     
     # bot.start() blocks until the bot is closed
